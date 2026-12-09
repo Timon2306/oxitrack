@@ -252,9 +252,8 @@ fn apply(db: &Db, update: Update) -> Option<TrackerEvent> {
     let now = store::now_unix();
     match update {
         Update::NewMessage(message) => {
-            if let Some(peer) = message.peer()
-                && let Ok(conn) = db.lock()
-            {
+            let conn = db.lock().ok()?;
+            let pid = if let Some(peer) = message.peer() {
                 let pid = dialog_id(peer.id());
                 let title = match peer {
                     grammers_client::peer::Peer::User(u) => u.full_name(),
@@ -268,6 +267,22 @@ fn apply(db: &Db, update: Update) -> Option<TrackerEvent> {
                     _ => "other",
                 };
                 let _ = store::remember_peer(&conn, pid, &title, uname, kind);
+                pid
+            } else {
+                0
+            };
+            if !message.outgoing()
+                && let Some(sender_pid) = message.sender_id()
+            {
+                let sender_uid = dialog_id(sender_pid);
+                if let Ok(Some(entry)) = store::finish_active_action(&conn, sender_uid, pid, now) {
+                    return Some(TrackerEvent::Typing {
+                        user_id: sender_uid,
+                        chat_title: String::new(),
+                        action: "cancel",
+                        logged: Some(entry),
+                    });
+                }
             }
             None
         }
@@ -293,10 +308,10 @@ fn raw_event(db: &Db, update: tl::enums::Update, now: i64) -> Option<TrackerEven
             let user_id = t.user_id;
             let action = typing_action(&t.action);
             let conn = db.lock().ok()?;
-            let (name, logged) = store::record_action(&conn, user_id, action, user_id, "", now).ok()??;
+            let (_name, logged) = store::record_action(&conn, user_id, action, user_id, "", now).ok()??;
             Some(TrackerEvent::Typing {
                 user_id,
-                chat_title: name,
+                chat_title: String::new(),
                 action,
                 logged,
             })

@@ -10,7 +10,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 pub type Db = Arc<Mutex<Connection>>;
 
 const SCHEMA_VERSION: i64 = 1;
-const TYPING_DEBOUNCE_SECS: i64 = 10;
+const TYPING_MERGE_WINDOW_SECS: i64 = 12;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TrackedUser {
@@ -520,7 +520,9 @@ pub fn expire_stale_online(conn: &Connection, now: i64) -> rusqlite::Result<Vec<
 }
 
 /// Logs a typing / recording / uploading action if the user is tracked.
-/// Deduplicates repeats within [`TYPING_DEBOUNCE_SECS`] in the persistent log.
+/// Coalesces continuous updates within [`TYPING_MERGE_WINDOW_SECS`] into one row
+/// with accumulated duration (`duration_sec`), and avoids duplicating the user's
+/// name as `chat_title` for direct messages (`chat_id == user_id`).
 pub fn record_action(
     conn: &Connection,
     user_id: i64,
@@ -541,13 +543,16 @@ pub fn record_action(
     };
 
     if action == "cancel" {
-        return Ok(Some((user_name, None)));
+        let updated = finish_active_action(conn, user_id, chat_id, now)?;
+        return Ok(Some((user_name, updated)));
     }
 
-    let resolved_title = if !chat_title.is_empty() {
+    // For DM (`chat_id == user_id`), keep chat_title empty so the UI doesn't print
+    // the same user's name on both the left and right sides of the row.
+    let resolved_title = if chat_id == user_id {
+        String::new()
+    } else if !chat_title.is_empty() {
         chat_title.to_owned()
-    } else if chat_id == user_id {
-        user_name.clone()
     } else {
         let cached = peer_title(conn, chat_id);
         if cached.is_empty() {
@@ -557,18 +562,50 @@ pub fn record_action(
         }
     };
 
-    let recent_ts: Option<i64> = conn
+    let latest: Option<(i64, String, i64, i64, i64, String)> = conn
         .query_row(
-            "SELECT timestamp FROM activity_log
-             WHERE user_id = ?1 AND event_type = ?2 AND chat_id = ?3
-             ORDER BY timestamp DESC LIMIT 1",
-            params![user_id, action, chat_id],
-            |row| row.get(0),
+            "SELECT id, event_type, chat_id, duration_sec, timestamp, chat_title
+             FROM activity_log
+             WHERE user_id = ?1
+             ORDER BY timestamp DESC, id DESC LIMIT 1",
+            [user_id],
+            |row| {
+                Ok((
+                    row.get(0)?,
+                    row.get(1)?,
+                    row.get(2)?,
+                    row.get(3)?,
+                    row.get(4)?,
+                    row.get(5)?,
+                ))
+            },
         )
         .optional()?;
 
-    if recent_ts.is_some_and(|ts| (now - ts).abs() < TYPING_DEBOUNCE_SECS) {
-        return Ok(Some((user_name, None)));
+    if let Some((row_id, prev_type, prev_chat, prev_dur, prev_ts, prev_title)) = latest
+        && prev_type == action
+        && prev_chat == chat_id
+        && now >= prev_ts
+        && (now - (prev_ts + prev_dur)) <= TYPING_MERGE_WINDOW_SECS
+    {
+        let new_dur = (now - prev_ts).max(1);
+        conn.execute(
+            "UPDATE activity_log SET duration_sec = ?2 WHERE id = ?1",
+            params![row_id, new_dur],
+        )?;
+        return Ok(Some((
+            user_name.clone(),
+            Some(ActivityEntry {
+                id: row_id,
+                user_id,
+                user_name,
+                event_type: action.to_owned(),
+                chat_id,
+                chat_title: prev_title,
+                duration_sec: new_dur,
+                timestamp: prev_ts,
+            }),
+        )));
     }
 
     conn.execute(
@@ -590,6 +627,61 @@ pub fn record_action(
             timestamp: now,
         }),
     )))
+}
+
+/// Finalizes the duration of an active typing/recording entry when the user
+/// cancels or sends a message.
+pub fn finish_active_action(
+    conn: &Connection,
+    user_id: i64,
+    chat_id: i64,
+    now: i64,
+) -> rusqlite::Result<Option<ActivityEntry>> {
+    let row: Option<(i64, String, String, i64, i64, String)> = conn
+        .query_row(
+            "SELECT l.id, COALESCE(u.name, CAST(l.user_id AS TEXT)), l.event_type, l.duration_sec, l.timestamp, l.chat_title
+             FROM activity_log l
+             LEFT JOIN tracked_users u ON u.user_id = l.user_id
+             WHERE l.user_id = ?1 AND l.chat_id = ?2
+               AND l.event_type NOT IN ('online', 'offline')
+             ORDER BY l.timestamp DESC, l.id DESC LIMIT 1",
+            params![user_id, chat_id],
+            |row| {
+                Ok((
+                    row.get(0)?,
+                    row.get(1)?,
+                    row.get(2)?,
+                    row.get(3)?,
+                    row.get(4)?,
+                    row.get(5)?,
+                ))
+            },
+        )
+        .optional()?;
+    let Some((row_id, user_name, event_type, prev_dur, prev_ts, chat_title)) = row else {
+        return Ok(None);
+    };
+    if now < prev_ts || (now - (prev_ts + prev_dur)) > TYPING_MERGE_WINDOW_SECS {
+        return Ok(None);
+    }
+    let new_dur = (now - prev_ts).max(1);
+    if new_dur == prev_dur {
+        return Ok(None);
+    }
+    conn.execute(
+        "UPDATE activity_log SET duration_sec = ?2 WHERE id = ?1",
+        params![row_id, new_dur],
+    )?;
+    Ok(Some(ActivityEntry {
+        id: row_id,
+        user_id,
+        user_name,
+        event_type,
+        chat_id,
+        chat_title,
+        duration_sec: new_dur,
+        timestamp: prev_ts,
+    }))
 }
 
 /// `filter_kind`: `"all"`, `"presence"` (`online`/`offline`), `"actions"` (typing/voice/etc.)
@@ -684,16 +776,31 @@ mod tests {
     }
 
     #[test]
-    fn typing_is_debounced_for_tracked_users_only() {
+    fn typing_coalesces_duration_and_skips_dm_title() {
         let conn = mem_db();
-        assert!(record_action(&conn, 999, "typing", 999, "Bob", 100).unwrap().is_none());
+        assert!(record_action(&conn, 999, "typing", 999, "", 100).unwrap().is_none());
 
         add_tracked(&conn, 100, "Alice", "alice", "", "", "online", 400, 100).unwrap();
-        let (_, first) = record_action(&conn, 100, "typing", -100123, "Dev Chat", 105).unwrap().unwrap();
-        assert!(first.is_some());
-        let (_, debounced) = record_action(&conn, 100, "typing", -100123, "Dev Chat", 109).unwrap().unwrap();
-        assert!(debounced.is_none());
-        let (_, after) = record_action(&conn, 100, "typing", -100123, "Dev Chat", 120).unwrap().unwrap();
-        assert!(after.is_some());
+
+        // Direct message typing leaves chat_title empty so the nick isn't duplicated.
+        let (_, dm) = record_action(&conn, 100, "typing", 100, "", 105).unwrap().unwrap();
+        assert_eq!(dm.unwrap().chat_title, "");
+
+        // Group typing keeps group title and merges consecutive packets into duration.
+        let (_, first) = record_action(&conn, 100, "typing", -100123, "Dev Chat", 125).unwrap().unwrap();
+        assert_eq!(first.unwrap().duration_sec, 0);
+        let (_, cont) = record_action(&conn, 100, "typing", -100123, "Dev Chat", 132).unwrap().unwrap();
+        assert_eq!(cont.unwrap().duration_sec, 7);
+        let (_, finished) = record_action(&conn, 100, "cancel", -100123, "Dev Chat", 137).unwrap().unwrap();
+        assert_eq!(finished.unwrap().duration_sec, 12);
+
+        // Separate burst after the window creates a new row.
+        let (_, next_burst) = record_action(&conn, 100, "typing", -100123, "Dev Chat", 160).unwrap().unwrap();
+        assert_eq!(next_burst.unwrap().duration_sec, 0);
+
+        let logs = load_logs(&conn, 100, "actions", 50).unwrap();
+        assert_eq!(logs.len(), 3);
+        assert_eq!(logs[1].duration_sec, 12);
+        assert_eq!(logs[2].chat_title, "");
     }
 }

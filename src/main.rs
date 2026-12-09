@@ -591,9 +591,18 @@ fn refresh_logs_model() {
             .map(|e| {
                 let (label, color) = event_presentation(&e.event_type);
                 let duration_text = if e.duration_sec > 0 {
-                    tr_fmt!("Online {}", short_dur(e.duration_sec))
+                    if e.event_type == "offline" {
+                        tr_fmt!("Online {}", short_dur(e.duration_sec))
+                    } else {
+                        short_dur(e.duration_sec)
+                    }
                 } else {
                     String::new()
+                };
+                let chat_title = if e.chat_id == 0 || e.chat_id == e.user_id {
+                    String::new()
+                } else {
+                    text::normalize_display_name(&e.chat_title)
                 };
                 LogItem {
                     id: e.id.to_string().into(),
@@ -601,7 +610,7 @@ fn refresh_logs_model() {
                     user_name: text::normalize_display_name(&e.user_name).into(),
                     event_type: e.event_type.clone().into(),
                     event_label: label.into(),
-                    chat_title: text::normalize_display_name(&e.chat_title).into(),
+                    chat_title: chat_title.into(),
                     duration_text: duration_text.into(),
                     time_text: format_log_time(e.timestamp).into(),
                     badge_color: color,
