@@ -1,0 +1,350 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+msgid "+ Add"
+msgstr "+ Добавить"
+
+msgid "Active"
+msgstr "Активность"
+
+msgid "Add person to track"
+msgstr "Добавить человека"
+
+msgid "All Events"
+msgstr "Все события"
+
+msgid "All Tracked Activity"
+msgstr "Вся активность"
+
+msgid "All Tracked People"
+msgstr "Все отслеживаемые"
+
+msgid "Back"
+msgstr "Назад"
+
+msgid "Built-in WebSocket bypass (Telegram Web endpoints) works without VPN or proxy servers."
+msgstr "Встроенный обход через WebSocket (Telegram Web) работает без VPN и сторонних прокси-серверов."
+
+msgid "Bypass (WS)"
+msgstr "Обход (WS)"
+
+msgid "Bypass: WebSocket"
+msgstr "Обход: WebSocket"
+
+msgid "Call me with the code"
+msgstr "Позвонить и продиктовать код"
+
+msgid "Came online"
+msgstr "Зашёл в сеть"
+
+msgid "Change API keys"
+msgstr "Сменить API-ключи"
+
+msgid "Checking..."
+msgstr "Проверка..."
+
+msgid "Choosing sticker"
+msgstr "Выбирает стикер"
+
+msgid "Clear"
+msgstr "Очистить"
+
+msgid "Click \"+ Add\" on the left to choose people from your Telegram chats or add them by @username / ID."
+msgstr "Нажмите «+ Добавить» слева, чтобы выбрать людей из ваших чатов или по @username / ID."
+
+msgid "Close"
+msgstr "Закрыть"
+
+msgid "Cloud password"
+msgstr "Облачный пароль"
+
+msgid "Code sent by SMS to {}."
+msgstr "Код отправлен по SMS на {}."
+
+msgid "Code sent to your Telegram app ({})."
+msgstr "Код отправлен в приложение Telegram ({})."
+
+msgid "Confirmation code"
+msgstr "Код подтверждения"
+
+msgid "Connected · {} ms"
+msgstr "Подключено · {} мс"
+
+msgid "Connecting..."
+msgstr "Подключение..."
+
+msgid "Continue"
+msgstr "Продолжить"
+
+msgid "Desktop notifications"
+msgstr "Уведомления на рабочем столе"
+
+msgid "Direct"
+msgstr "Напрямую"
+
+msgid "Enter @username, user ID, or name..."
+msgstr "Введите @username, ID или имя..."
+
+msgid "Enter your Telegram API keys from my.telegram.org"
+msgstr "Введите ваши API-ключи Telegram с сайта my.telegram.org"
+
+msgid "Filter tracked people..."
+msgstr "Фильтр отслеживаемых..."
+
+msgid "Find"
+msgstr "Найти"
+
+msgid "Found a bug?"
+msgstr "Нашли баг?"
+
+msgid "Found {} match(es)"
+msgstr "Найдено совпадений: {}"
+
+msgid "Host (e.g. 127.0.0.1)"
+msgstr "Хост (напр. 127.0.0.1)"
+
+msgid "Keep Oxitrack running in the background or tray. Every online/offline transition and typing action will be saved here."
+msgstr "Оставьте Oxitrack работать в фоне или в трее. Каждый вход/выход и действие (печатает, ГС и т.д.) запишутся сюда."
+
+msgid "Keep tracking online & typing status in background"
+msgstr "Продолжать отслеживание в фоне и в трее"
+
+msgid "Language"
+msgstr "Язык"
+
+msgid "Last seen hidden"
+msgstr "Был(а) давно (скрыто)"
+
+msgid "Last seen recently"
+msgstr "Был(а) недавно"
+
+msgid "Last seen within a month"
+msgstr "Был(а) в течение месяца"
+
+msgid "Last seen within a week"
+msgstr "Был(а) на этой неделе"
+
+msgid "Last seen {}"
+msgstr "Был(а) в {}"
+
+msgid "Launch silently to the tray on boot"
+msgstr "Тихий запуск в трей при старте системы"
+
+msgid "Loaded {} people from chats & contacts"
+msgstr "Загружено из чатов и контактов: {}"
+
+msgid "Loading chats and contacts..."
+msgstr "Загрузка чатов и контактов..."
+
+msgid "Log cleared"
+msgstr "Журнал очищен"
+
+msgid "Minimize to tray on close"
+msgstr "Сворачивать в трей при закрытии"
+
+msgid "Network, Proxy & WebSocket Bypass"
+msgstr "Сеть, прокси и обход (WebSocket)"
+
+msgid "No matching users found"
+msgstr "Подходящие пользователи не найдены"
+
+msgid "No tracked people yet"
+msgstr "Отслеживаемых пока нет"
+
+msgid "Notify when tracked people come online"
+msgstr "Уведомлять при входе отслеживаемых в сеть"
+
+msgid "Offline"
+msgstr "Не в сети"
+
+msgid "Online"
+msgstr "В сети"
+
+msgid "Online ({})"
+msgstr "В сети ({})"
+
+msgid "Online / Offline"
+msgstr "Вход / Выход"
+
+msgid "Online {}"
+msgstr "Был(а) {}"
+
+msgid "Open Oxitrack"
+msgstr "Открыть Oxitrack"
+
+msgid "Password (optional)"
+msgstr "Пароль (необязательно)"
+
+msgid "Port"
+msgstr "Порт"
+
+msgid "Proxy & Bypass"
+msgstr "Прокси и обход"
+
+msgid "Proxy / Bypass"
+msgstr "Прокси / Обход"
+
+msgid "Proxy settings saved"
+msgstr "Настройки прокси сохранены"
+
+msgid "Proxy: Active"
+msgstr "Прокси: Вкл"
+
+msgid "Quit"
+msgstr "Выход"
+
+msgid "Recording video message"
+msgstr "Записывает видеосообщение"
+
+msgid "Recording voice"
+msgstr "Записывает голосовое"
+
+msgid "Refresh"
+msgstr "Обновить"
+
+msgid "Reload chats"
+msgstr "Обновить чаты"
+
+msgid "Save & Apply"
+msgstr "Сохранить"
+
+msgid "Saved to Downloads: {}"
+msgstr "Сохранено в Загрузки: {}"
+
+msgid "Scan with Telegram on your phone: Settings -> Devices -> Link Desktop Device"
+msgstr "Отсканируйте в Telegram на телефоне: Настройки -> Устройства -> Подключить устройство"
+
+msgid "Searching Telegram..."
+msgstr "Поиск в Telegram..."
+
+msgid "Send code another way"
+msgstr "Отправить код другим способом"
+
+msgid "Send code by SMS"
+msgstr "Отправить код по SMS"
+
+msgid "Sending code..."
+msgstr "Отправка кода..."
+
+msgid "Settings"
+msgstr "Настройки"
+
+msgid "Showing {} people"
+msgstr "Показано людей: {}"
+
+msgid "Sign In"
+msgstr "Войти"
+
+msgid "Sign in by Phone"
+msgstr "Войти по номеру"
+
+msgid "Sign in by QR code"
+msgstr "Войти по QR-коду"
+
+msgid "Sign in with your Telegram account (user account required for online & typing tracking)"
+msgstr "Войдите в аккаунт Telegram (для трекинга онлайна и печатания нужен аккаунт пользователя)"
+
+msgid "Sign out of Telegram"
+msgstr "Выйти из аккаунта Telegram"
+
+msgid "Start with system"
+msgstr "Запускать вместе с системой"
+
+msgid "Status unknown"
+msgstr "Статус неизвестен"
+
+msgid "Statuses updated"
+msgstr "Статусы обновлены"
+
+msgid "Syncing statuses..."
+msgstr "Обновление статусов..."
+
+msgid "Telegram presence & typing tracker"
+msgstr "Трекер онлайна и активности в Telegram"
+
+msgid "Telegram will call {}."
+msgstr "Telegram позвонит на номер {}."
+
+msgid "Test"
+msgstr "Проверить"
+
+msgid "Testing connection..."
+msgstr "Проверка соединения..."
+
+msgid "Track"
+msgstr "Отслеживать"
+
+msgid "Tracked"
+msgstr "В списке"
+
+msgid "Turn Off Notifications"
+msgstr "Выключить уведомления"
+
+msgid "Turn On Notifications"
+msgstr "Включить уведомления"
+
+msgid "Two-step verification password"
+msgstr "Пароль облачной защиты (2FA)"
+
+msgid "Typing"
+msgstr "Печатает"
+
+msgid "Typing & Actions"
+msgstr "Действия в чатах"
+
+msgid "Unlock"
+msgstr "Разблокировать"
+
+msgid "Uploading file"
+msgstr "Отправляет файл"
+
+msgid "Uploading photo"
+msgstr "Отправляет фото"
+
+msgid "Uploading video"
+msgstr "Отправляет видео"
+
+msgid "Use phone number instead"
+msgstr "Войти по номеру телефона"
+
+msgid "Username (optional)"
+msgstr "Логин (необязательно)"
+
+msgid "Verifying..."
+msgstr "Проверка..."
+
+msgid "Waiting for presence or typing events..."
+msgstr "Ожидание событий входа/выхода и печатания..."
+
+msgid "Went offline"
+msgstr "Вышел из сети"
+
+msgid "api_id must be a positive number"
+msgstr "api_id должен быть положительным числом"
+
+msgid "choosing sticker"
+msgstr "выбирает стикер"
+
+msgid "recording video note"
+msgstr "записывает кружочек"
+
+msgid "recording voice"
+msgstr "записывает ГС"
+
+msgid "sending file"
+msgstr "отправляет файл"
+
+msgid "sending photo"
+msgstr "отправляет фото"
+
+msgid "sending video"
+msgstr "отправляет видео"
+
+msgid "typing"
+msgstr "печатает"
+
+msgid "{} tracked · {} online"
+msgstr "Отсл.: {} · В сети: {}"

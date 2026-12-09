@@ -1,0 +1,350 @@
+msgid ""
+msgstr ""
+"Language: uk\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+msgid "+ Add"
+msgstr "+ Додати"
+
+msgid "Active"
+msgstr "Активність"
+
+msgid "Add person to track"
+msgstr "Додати людину"
+
+msgid "All Events"
+msgstr "Усі події"
+
+msgid "All Tracked Activity"
+msgstr "Уся активність"
+
+msgid "All Tracked People"
+msgstr "Усі відстежувані"
+
+msgid "Back"
+msgstr "Назад"
+
+msgid "Built-in WebSocket bypass (Telegram Web endpoints) works without VPN or proxy servers."
+msgstr "Вбудований обхід через WebSocket (Telegram Web) працює без VPN та сторонніх проксі-серверів."
+
+msgid "Bypass (WS)"
+msgstr "Обхід (WS)"
+
+msgid "Bypass: WebSocket"
+msgstr "Обхід: WebSocket"
+
+msgid "Call me with the code"
+msgstr "Зателефонувати і продиктувати код"
+
+msgid "Came online"
+msgstr "Зайшов у мережу"
+
+msgid "Change API keys"
+msgstr "Змінити API-ключі"
+
+msgid "Checking..."
+msgstr "Перевірка..."
+
+msgid "Choosing sticker"
+msgstr "Вибирає стікер"
+
+msgid "Clear"
+msgstr "Очистити"
+
+msgid "Click \"+ Add\" on the left to choose people from your Telegram chats or add them by @username / ID."
+msgstr "Натисніть «+ Додати» зліва, щоб вибрати людей із ваших чатів або за @username / ID."
+
+msgid "Close"
+msgstr "Закрити"
+
+msgid "Cloud password"
+msgstr "Хмарний пароль"
+
+msgid "Code sent by SMS to {}."
+msgstr "Код надіслано через SMS на {}."
+
+msgid "Code sent to your Telegram app ({})."
+msgstr "Код надіслано в застосунок Telegram ({})."
+
+msgid "Confirmation code"
+msgstr "Код підтвердження"
+
+msgid "Connected · {} ms"
+msgstr "Підключено · {} мс"
+
+msgid "Connecting..."
+msgstr "Підключення..."
+
+msgid "Continue"
+msgstr "Продовжити"
+
+msgid "Desktop notifications"
+msgstr "Сповіщення на робочому столі"
+
+msgid "Direct"
+msgstr "Напряму"
+
+msgid "Enter @username, user ID, or name..."
+msgstr "Введіть @username, ID або ім'я..."
+
+msgid "Enter your Telegram API keys from my.telegram.org"
+msgstr "Введіть ваші API-ключі Telegram із сайту my.telegram.org"
+
+msgid "Filter tracked people..."
+msgstr "Фільтр відстежуваних..."
+
+msgid "Find"
+msgstr "Знайти"
+
+msgid "Found a bug?"
+msgstr "Знайшли баг?"
+
+msgid "Found {} match(es)"
+msgstr "Знайдено збігів: {}"
+
+msgid "Host (e.g. 127.0.0.1)"
+msgstr "Хост (напр. 127.0.0.1)"
+
+msgid "Keep Oxitrack running in the background or tray. Every online/offline transition and typing action will be saved here."
+msgstr "Залиште Oxitrack працювати у фоні або в треї. Кожен вхід/вихід та дія (друкує, голосове тощо) запишуться сюди."
+
+msgid "Keep tracking online & typing status in background"
+msgstr "Продовжувати відстеження у фоні та в треї"
+
+msgid "Language"
+msgstr "Мова"
+
+msgid "Last seen hidden"
+msgstr "Був(ла) давно (приховано)"
+
+msgid "Last seen recently"
+msgstr "Був(ла) нещодавно"
+
+msgid "Last seen within a month"
+msgstr "Був(ла) протягом місяця"
+
+msgid "Last seen within a week"
+msgstr "Був(ла) цього тижня"
+
+msgid "Last seen {}"
+msgstr "Був(ла) о {}"
+
+msgid "Launch silently to the tray on boot"
+msgstr "Тихий запуск у трей під час старту системи"
+
+msgid "Loaded {} people from chats & contacts"
+msgstr "Завантажено з чатів та контактів: {}"
+
+msgid "Loading chats and contacts..."
+msgstr "Завантаження чатів та контактів..."
+
+msgid "Log cleared"
+msgstr "Журнал очищено"
+
+msgid "Minimize to tray on close"
+msgstr "Згортати в трей при закритті"
+
+msgid "Network, Proxy & WebSocket Bypass"
+msgstr "Мережа, проксі та обхід (WebSocket)"
+
+msgid "No matching users found"
+msgstr "Відповідних користувачів не знайдено"
+
+msgid "No tracked people yet"
+msgstr "Відстежуваних поки немає"
+
+msgid "Notify when tracked people come online"
+msgstr "Сповіщати про вхід відстежуваних у мережу"
+
+msgid "Offline"
+msgstr "Не в мережі"
+
+msgid "Online"
+msgstr "У мережі"
+
+msgid "Online ({})"
+msgstr "У мережі ({})"
+
+msgid "Online / Offline"
+msgstr "Вхід / Вихід"
+
+msgid "Online {}"
+msgstr "Був(ла) {}"
+
+msgid "Open Oxitrack"
+msgstr "Відкрити Oxitrack"
+
+msgid "Password (optional)"
+msgstr "Пароль (необов'язково)"
+
+msgid "Port"
+msgstr "Порт"
+
+msgid "Proxy & Bypass"
+msgstr "Проксі та обхід"
+
+msgid "Proxy / Bypass"
+msgstr "Проксі / Обхід"
+
+msgid "Proxy settings saved"
+msgstr "Налаштування проксі збережено"
+
+msgid "Proxy: Active"
+msgstr "Проксі: Увімк."
+
+msgid "Quit"
+msgstr "Вихід"
+
+msgid "Recording video message"
+msgstr "Записує відеоповідомлення"
+
+msgid "Recording voice"
+msgstr "Записує голосове"
+
+msgid "Refresh"
+msgstr "Оновити"
+
+msgid "Reload chats"
+msgstr "Оновити чати"
+
+msgid "Save & Apply"
+msgstr "Зберегти"
+
+msgid "Saved to Downloads: {}"
+msgstr "Збережено до Завантажень: {}"
+
+msgid "Scan with Telegram on your phone: Settings -> Devices -> Link Desktop Device"
+msgstr "Відскануйте в Telegram на телефоні: Налаштування -> Пристрої -> Підключити пристрій"
+
+msgid "Searching Telegram..."
+msgstr "Пошук у Telegram..."
+
+msgid "Send code another way"
+msgstr "Надіслати код іншим способом"
+
+msgid "Send code by SMS"
+msgstr "Надіслати код через SMS"
+
+msgid "Sending code..."
+msgstr "Надсилання коду..."
+
+msgid "Settings"
+msgstr "Налаштування"
+
+msgid "Showing {} people"
+msgstr "Показано людей: {}"
+
+msgid "Sign In"
+msgstr "Увійти"
+
+msgid "Sign in by Phone"
+msgstr "Увійти за номером"
+
+msgid "Sign in by QR code"
+msgstr "Увійти за QR-кодом"
+
+msgid "Sign in with your Telegram account (user account required for online & typing tracking)"
+msgstr "Увійдіть в акаунт Telegram (для трекінгу онлайну та друку потрібен акаунт користувача)"
+
+msgid "Sign out of Telegram"
+msgstr "Вийти з акаунта Telegram"
+
+msgid "Start with system"
+msgstr "Запускати разом із системою"
+
+msgid "Status unknown"
+msgstr "Статус невідомий"
+
+msgid "Statuses updated"
+msgstr "Статуси оновлено"
+
+msgid "Syncing statuses..."
+msgstr "Оновлення статусів..."
+
+msgid "Telegram presence & typing tracker"
+msgstr "Трекер онлайну та активності в Telegram"
+
+msgid "Telegram will call {}."
+msgstr "Telegram зателефонує на номер {}."
+
+msgid "Test"
+msgstr "Перевірити"
+
+msgid "Testing connection..."
+msgstr "Перевірка з'єднання..."
+
+msgid "Track"
+msgstr "Відстежувати"
+
+msgid "Tracked"
+msgstr "У списку"
+
+msgid "Turn Off Notifications"
+msgstr "Вимкнути сповіщення"
+
+msgid "Turn On Notifications"
+msgstr "Увімкнути сповіщення"
+
+msgid "Two-step verification password"
+msgstr "Хмарний пароль (2FA)"
+
+msgid "Typing"
+msgstr "Друкує"
+
+msgid "Typing & Actions"
+msgstr "Дії в чатах"
+
+msgid "Unlock"
+msgstr "Розблокувати"
+
+msgid "Uploading file"
+msgstr "Надсилає файл"
+
+msgid "Uploading photo"
+msgstr "Надсилає фото"
+
+msgid "Uploading video"
+msgstr "Надсилає відео"
+
+msgid "Use phone number instead"
+msgstr "Увійти за номером телефону"
+
+msgid "Username (optional)"
+msgstr "Логін (необов'язково)"
+
+msgid "Verifying..."
+msgstr "Перевірка..."
+
+msgid "Waiting for presence or typing events..."
+msgstr "Очікування подій входу/виходу та друку..."
+
+msgid "Went offline"
+msgstr "Вийшов із мережі"
+
+msgid "api_id must be a positive number"
+msgstr "api_id має бути додатним числом"
+
+msgid "choosing sticker"
+msgstr "вибирає стікер"
+
+msgid "recording video note"
+msgstr "записує кружечок"
+
+msgid "recording voice"
+msgstr "записує голосове"
+
+msgid "sending file"
+msgstr "надсилає файл"
+
+msgid "sending photo"
+msgstr "надсилає фото"
+
+msgid "sending video"
+msgstr "надсилає відео"
+
+msgid "typing"
+msgstr "друкує"
+
+msgid "{} tracked · {} online"
+msgstr "Відст.: {} · У мережі: {}"

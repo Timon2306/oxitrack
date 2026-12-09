@@ -1,0 +1,61 @@
+[package]
+name = "oxitrack"
+version = "0.1.0"
+description = "Lightweight Telegram presence & typing activity tracker with a native Slint UI"
+authors = ["Timon2306"]
+license = "MIT"
+edition = "2024"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["sync", "rt-multi-thread", "time", "macros", "net", "io-util"] }
+grammers-client = { version = "~0.12.0", features = ["proxy"] }
+grammers-session = { version = "~0.12.0", default-features = false }
+grammers-mtproto = "~0.12.0"
+grammers-crypto = "~0.12.0"
+tokio-socks = "0.5"
+tokio-tungstenite = { version = "0.28", default-features = false, features = ["handshake"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12", "logging"] }
+webpki-roots = "1"
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+rusqlite = { version = "0.42", features = ["bundled"] }
+qrcode = { version = "0.14", default-features = false }
+slint = { version = "1.18", default-features = false, features = [
+    "std",
+    "backend-winit",
+    "renderer-software",
+    "compat-1-2",
+    "unstable-winit-030",
+] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+dirs = "6"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+tray-icon = { version = "0.24", default-features = false, features = ["gtk"] }
+notify-rust = "4.19"
+sys-locale = "0.3"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.18"
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_System_Registry",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[build-dependencies]
+slint-build = "1.18"
+
+[target.'cfg(windows)'.build-dependencies]
+tauri-winres = "0.3"
