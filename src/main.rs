@@ -20,11 +20,11 @@ mod updates;
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
-use std::sync::{Arc, OnceLock};
+use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
 use chrono::{Local, TimeZone};
-use slint::{Color, ComponentHandle, Model, ModelRc, SharedPixelBuffer, VecModel};
+use slint::{Color, ComponentHandle, ModelRc, SharedPixelBuffer, SharedString, VecModel};
 
 use config::AppSettings;
 use error::UiError;
@@ -94,7 +94,7 @@ where
     T: Send + 'static,
 {
     let done = std::cell::Cell::new(Some(done));
-    let (tx, mut rx) = tokio::sync::oneshot::channel();
+    let (tx, rx) = tokio::sync::oneshot::channel();
     tokio().spawn(async move {
         let _ = tx.send(fut.await);
     });
@@ -896,6 +896,44 @@ fn wire_callbacks(window: &AppWindow) {
         });
     });
     window.on_open_url(|url| open_external_url(&url));
+    let weak = window.as_weak();
+    window.on_latin_shortcut(move |text| {
+        let Some(latin) = latin_shortcut(&text) else { return false };
+        let weak = weak.clone();
+        slint::Timer::single_shot(Duration::ZERO, move || {
+            let Some(ui) = weak.upgrade() else { return };
+            let text = SharedString::from(latin);
+            ui.window().dispatch_event(slint::platform::WindowEvent::KeyPressed { text: text.clone() });
+            ui.window().dispatch_event(slint::platform::WindowEvent::KeyReleased { text });
+        });
+        true
+    });
+}
+
+fn latin_shortcut(text: &str) -> Option<&'static str> {
+    Some(match text {
+        "с" | "С" | "C" | "\u{3}" => "c",
+        "ч" | "Ч" | "X" | "\u{18}" => "x",
+        "м" | "М" | "V" | "\u{16}" => "v",
+        "ф" | "Ф" | "A" | "\u{1}" => "a",
+        "я" | "\u{1a}" => "z",
+        "Я" => "Z",
+        _ => return None,
+    })
+}
+
+#[cfg(test)]
+mod shortcut_tests {
+    use super::latin_shortcut;
+
+    #[test]
+    fn maps_ctrl_shortcuts() {
+        assert_eq!(latin_shortcut("м"), Some("v"));
+        assert_eq!(latin_shortcut("\u{16}"), Some("v"));
+        assert_eq!(latin_shortcut("V"), Some("v"));
+        assert_eq!(latin_shortcut("с"), Some("c"));
+        assert_eq!(latin_shortcut("v"), None);
+    }
 }
 
 fn load_candidates_async() {

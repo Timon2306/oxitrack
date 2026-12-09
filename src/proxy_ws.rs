@@ -170,6 +170,7 @@ async fn handshake(host: &str, tcp: TcpStream) -> io::Result<Ws> {
     Ok(ws)
 }
 
+#[allow(deprecated)]
 pub(crate) fn tls_config() -> Arc<rustls::ClientConfig> {
     static CONFIG: OnceLock<Arc<rustls::ClientConfig>> = OnceLock::new();
     CONFIG

@@ -3,6 +3,7 @@
 use std::collections::HashMap;
 use std::sync::RwLock;
 
+#[allow(dead_code)]
 pub const LANGUAGES: [(&str, &str); 3] = [
     ("en", "English"),
     ("ru", "Русский"),

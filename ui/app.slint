@@ -64,42 +64,38 @@ component Field inherits Rectangle {
     in property <bool> read-only: false;
     callback accepted(string);
     callback edited(string);
+    forward-focus: inp;
 
     height: 38px;
     border-radius: 8px;
     background: Theme.input;
     border-width: 1px;
     border-color: inp.has-focus ? Theme.accent : Theme.border;
+    clip: true;
 
-    HorizontalLayout {
-        padding-left: 12px;
-        padding-right: 12px;
-        alignment: stretch;
-
-        Rectangle {
-            clip: true;
-            if root.text == "": Text {
-                text: root.placeholder;
-                color: Theme.dim;
-                font-size: 13px;
-                vertical-alignment: center;
-                width: 100%;
-                height: 100%;
-            }
-            inp := TextInput {
-                text <=> root.text;
-                color: Theme.text;
-                font-size: 13px;
-                single-line: true;
-                read-only: root.read-only;
-                input-type: root.password ? InputType.password : InputType.text;
-                vertical-alignment: center;
-                width: 100%;
-                height: 100%;
-                accepted => { root.accepted(self.text); }
-                edited => { root.edited(self.text); }
-            }
-        }
+    if root.text == "": Text {
+        x: 12px;
+        width: parent.width - 24px;
+        height: parent.height;
+        text: root.placeholder;
+        color: Theme.dim;
+        font-size: 13px;
+        vertical-alignment: center;
+    }
+    inp := TextInput {
+        x: 12px;
+        width: parent.width - 24px;
+        height: parent.height;
+        text <=> root.text;
+        color: Theme.text;
+        font-size: 13px;
+        single-line: true;
+        read-only: root.read-only;
+        input-type: root.password ? InputType.password : InputType.text;
+        selection-background-color: #4a7bb7;
+        vertical-alignment: center;
+        accepted => { root.accepted(self.text); }
+        edited => { root.edited(self.text); }
     }
 }
 
@@ -361,6 +357,18 @@ export component AppWindow inherits Window {
     callback set-minimize-tray(bool);
     callback set-notifications(bool);
     callback open-url(string);
+    callback latin-shortcut(string) -> bool;
+
+    forward-focus: keys;
+    keys := FocusScope {
+        width: root.width;
+        height: root.height;
+        capture-key-pressed(event) => {
+            if ((event.modifiers.control || event.modifiers.meta) && !event.modifiers.alt && root.latin-shortcut(event.text)) {
+                return accept;
+            }
+            reject
+        }
 
     // Invisible binding so window-restore repaint trigger always stays live
     Rectangle {
@@ -1537,5 +1545,6 @@ export component AppWindow inherits Window {
                 }
             }
         }
+    }
     }
 }
