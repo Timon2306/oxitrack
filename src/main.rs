@@ -601,7 +601,7 @@ fn refresh_logs_model() {
                     user_name: text::normalize_display_name(&e.user_name).into(),
                     event_type: e.event_type.clone().into(),
                     event_label: label.into(),
-                    chat_title: e.chat_title.clone().into(),
+                    chat_title: text::normalize_display_name(&e.chat_title).into(),
                     duration_text: duration_text.into(),
                     time_text: format_log_time(e.timestamp).into(),
                     badge_color: color,
@@ -1057,10 +1057,11 @@ fn action_live_label(action: &str, chat_title: &str) -> String {
         "sticker" => tr("choosing sticker"),
         _ => tr("typing"),
     };
-    if chat_title.is_empty() {
+    let clean_chat = text::normalize_display_name(chat_title);
+    if clean_chat.is_empty() {
         format!("{base}...")
     } else {
-        format!("{base} ({chat_title})...")
+        format!("{base} ({clean_chat})...")
     }
 }
 
