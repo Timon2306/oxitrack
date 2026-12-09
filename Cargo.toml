@@ -1,6 +1,6 @@
 [package]
 name = "oxitrack"
-version = "0.1.1"
+version = "0.1.2"
 description = "Lightweight Telegram presence & typing activity tracker with a native Slint UI"
 authors = ["Timon2306"]
 license = "MIT"

@@ -79,6 +79,9 @@ msgstr "Підключення..."
 msgid "Continue"
 msgstr "Продовжити"
 
+msgid "Current status"
+msgstr "Поточний статус"
+
 msgid "Desktop notifications"
 msgstr "Сповіщення на робочому столі"
 
@@ -141,6 +144,9 @@ msgstr "Завантаження чатів та контактів..."
 
 msgid "Log cleared"
 msgstr "Журнал очищено"
+
+msgid "Logged events"
+msgstr "Записів у журналі"
 
 msgid "Minimize to tray on close"
 msgstr "Згортати в трей при закритті"
@@ -274,6 +280,9 @@ msgstr "Перевірити"
 msgid "Testing connection..."
 msgstr "Перевірка з'єднання..."
 
+msgid "Today online"
+msgstr "Онлайн сьогодні"
+
 msgid "Track"
 msgstr "Відстежувати"
 
@@ -345,6 +354,9 @@ msgstr "надсилає відео"
 
 msgid "typing"
 msgstr "друкує"
+
+msgid "{} online now"
+msgstr "Зараз у мережі: {}"
 
 msgid "{} tracked · {} online"
 msgstr "Відст.: {} · У мережі: {}"

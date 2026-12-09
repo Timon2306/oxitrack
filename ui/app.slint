@@ -41,14 +41,15 @@ export struct CandidateItem {
 }
 
 global Theme {
-    out property <color> bg: #0e1621;
-    out property <color> raised: #17212b;
-    out property <color> input: #242f3d;
-    out property <color> hover: #202b36;
-    out property <color> active: #2b5278;
-    out property <color> border: #1e2c3a;
-    out property <color> text: #f5f5f5;
-    out property <color> dim: #8a99a8;
+    out property <color> bg: #0b111a;
+    out property <color> raised: #121b26;
+    out property <color> card: #101822;
+    out property <color> input: #1b2736;
+    out property <color> hover: #1a2533;
+    out property <color> active: #234366;
+    out property <color> border: #1e2c3c;
+    out property <color> text: #f1f5f9;
+    out property <color> dim: #8b9bb0;
     out property <color> accent: #3fa9f5;
     out property <color> accent-text: #ffffff;
     out property <color> online: #4fae4e;
@@ -225,13 +226,28 @@ component UserAvatar inherits Rectangle {
             height: 100%;
         }
 
-        if !root.has-avatar: Text {
+        if !root.has-avatar && root.initials != "": Text {
             text: root.initials;
             color: #ffffff;
             font-size: root.size * 0.38;
             font-weight: 700;
             horizontal-alignment: center;
             vertical-alignment: center;
+        }
+
+        if !root.has-avatar && root.initials == "": Path {
+            width: root.size * 0.52;
+            height: root.size * 0.52;
+            x: (root.size - self.width) / 2;
+            y: (root.size - self.height) / 2;
+            viewbox-x: 0;
+            viewbox-y: 0;
+            viewbox-width: 24;
+            viewbox-height: 24;
+            stroke: #ffffffcc;
+            stroke-width: 2px;
+            fill: transparent;
+            commands: "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z";
         }
     }
 
@@ -299,6 +315,14 @@ export component AppWindow inherits Window {
     in-out property <string> selected-user-id: ""; // "" means All People
     in-out property <string> selected-user-title: "";
     in-out property <string> selected-user-sub: "";
+    in-out property <bool> selected-has-avatar: false;
+    in-out property <image> selected-avatar;
+    in-out property <string> selected-initials: "";
+    in-out property <color> selected-tint: #234366;
+    in-out property <string> stat-status-value: "";
+    in-out property <bool> stat-status-online: false;
+    in-out property <string> stat-today-value: "";
+    in-out property <string> stat-events-value: "";
 
     // Activity Log & Filtering
     in-out property <[LogItem]> logs-model: [];
@@ -617,15 +641,21 @@ export component AppWindow inherits Window {
     // MAIN TRACKER WORKSPACE
     // =========================================================================
     if root.stage == "ready": HorizontalLayout {
-        // LEFT SIDEBAR: Tracked users
+        // LEFT SIDEBAR: Tracked users (flush clean panel)
         Rectangle {
-            width: 310px;
+            width: 318px;
             background: Theme.raised;
-            border-width: 1px;
-            border-color: Theme.border;
+
+            // Right hairline divider
+            Rectangle {
+                x: parent.width - 1px;
+                width: 1px;
+                height: 100%;
+                background: Theme.border;
+            }
 
             VerticalLayout {
-                padding: 12px;
+                padding: 14px;
                 spacing: 10px;
 
                 // Header
@@ -634,63 +664,72 @@ export component AppWindow inherits Window {
 
                     VerticalLayout {
                         horizontal-stretch: 1;
-                        spacing: 2px;
+                        alignment: center;
+                        spacing: 3px;
+                        Text {
+                            text: "Oxitrack";
+                            color: Theme.text;
+                            font-size: 18px;
+                            font-weight: 700;
+                        }
                         HorizontalLayout {
                             spacing: 6px;
+                            VerticalLayout {
+                                alignment: center;
+                                Rectangle {
+                                    width: 7px;
+                                    height: 7px;
+                                    border-radius: 3.5px;
+                                    background: root.tg-connected ? Theme.online : Theme.typing;
+                                }
+                            }
                             Text {
-                                text: "Oxitrack";
-                                color: Theme.text;
-                                font-size: 17px;
-                                font-weight: 700;
-                                vertical-alignment: center;
+                                text: root.summary-line;
+                                color: Theme.dim;
+                                font-size: 11.5px;
+                                overflow: elide;
                             }
+                        }
+                    }
+
+                    VerticalLayout {
+                        alignment: center;
+                        HorizontalLayout {
+                            spacing: 6px;
+                            AppButton {
+                                label: @tr("+ Add");
+                                primary: true;
+                                width: 102px;
+                                btn-height: 32px;
+                                clicked => { root.open-add-modal(); }
+                            }
+
                             Rectangle {
-                                width: 8px;
-                                height: 8px;
-                                border-radius: 4px;
-                                y: 7px;
-                                background: root.tg-connected ? Theme.online : Theme.typing;
+                                width: 32px;
+                                height: 32px;
+                                border-radius: 8px;
+                                background: gear-ta.has-hover ? Theme.hover : Theme.input;
+                                border-width: 1px;
+                                border-color: Theme.border;
+                                Path {
+                                    width: 17px;
+                                    height: 17px;
+                                    x: 7.5px;
+                                    y: 7.5px;
+                                    viewbox-x: 0;
+                                    viewbox-y: 0;
+                                    viewbox-width: 24;
+                                    viewbox-height: 24;
+                                    stroke: Theme.text;
+                                    stroke-width: 1.8px;
+                                    fill: transparent;
+                                    commands: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-2.1a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V20a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 18.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H20a2 2 0 1 1 0 4h-.09c-.658.003-1.25.396-1.51 1Z";
+                                }
+                                gear-ta := TouchArea {
+                                    mouse-cursor: pointer;
+                                    clicked => { root.show-settings-modal = true; }
+                                }
                             }
-                        }
-                        Text {
-                            text: root.summary-line;
-                            color: Theme.dim;
-                            font-size: 11px;
-                        }
-                    }
-
-                    AppButton {
-                        label: @tr("+ Add");
-                        primary: true;
-                        width: 78px;
-                        btn-height: 32px;
-                        clicked => { root.open-add-modal(); }
-                    }
-
-                    Rectangle {
-                        width: 32px;
-                        height: 32px;
-                        border-radius: 8px;
-                        background: gear-ta.has-hover ? Theme.hover : Theme.input;
-                        border-width: 1px;
-                        border-color: Theme.border;
-                        Path {
-                            width: 18px;
-                            height: 18px;
-                            x: 7px;
-                            y: 7px;
-                            viewbox-x: 0;
-                            viewbox-y: 0;
-                            viewbox-width: 24;
-                            viewbox-height: 24;
-                            stroke: Theme.text;
-                            stroke-width: 1.8px;
-                            fill: transparent;
-                            commands: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-2.1a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V20a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 18.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H20a2 2 0 1 1 0 4h-.09c-.658.003-1.25.396-1.51 1Z";
-                        }
-                        gear-ta := TouchArea {
-                            mouse-cursor: pointer;
-                            clicked => { root.show-settings-modal = true; }
                         }
                     }
                 }
@@ -704,20 +743,42 @@ export component AppWindow inherits Window {
 
                 // "All People" selector
                 Rectangle {
-                    height: 40px;
-                    border-radius: 8px;
+                    height: 38px;
+                    border-radius: 9px;
                     background: root.selected-user-id == ""
                         ? Theme.active
                         : (all-ta.has-hover ? Theme.hover : transparent);
                     HorizontalLayout {
-                        padding-left: 10px;
-                        padding-right: 10px;
+                        padding-left: 12px;
+                        padding-right: 12px;
+                        spacing: 8px;
                         Text {
                             text: @tr("All Tracked People");
                             color: Theme.text;
                             font-size: 13px;
                             font-weight: 600;
                             vertical-alignment: center;
+                            horizontal-stretch: 1;
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            Rectangle {
+                                height: 20px;
+                                min-width: 24px;
+                                border-radius: 10px;
+                                background: #ffffff18;
+                                HorizontalLayout {
+                                    padding-left: 7px;
+                                    padding-right: 7px;
+                                    Text {
+                                        text: root.tracked-model.length;
+                                        color: Theme.text;
+                                        font-size: 11px;
+                                        font-weight: 600;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                            }
                         }
                     }
                     all-ta := TouchArea {
@@ -730,12 +791,12 @@ export component AppWindow inherits Window {
                 ListView {
                     vertical-stretch: 1;
                     for item in root.tracked-model: Rectangle {
-                        height: 68px;
+                        height: 66px;
                         Rectangle {
                             x: 0px;
                             y: 2px;
                             width: parent.width;
-                            height: 64px;
+                            height: 62px;
                             border-radius: 10px;
                             background: item.selected
                                 ? Theme.active
@@ -747,7 +808,7 @@ export component AppWindow inherits Window {
                             }
 
                             HorizontalLayout {
-                                padding-left: 8px;
+                                padding-left: 10px;
                                 padding-right: 8px;
                                 spacing: 10px;
                                 alignment: stretch;
@@ -767,7 +828,7 @@ export component AppWindow inherits Window {
                                 VerticalLayout {
                                     horizontal-stretch: 1;
                                     alignment: center;
-                                    spacing: 2px;
+                                    spacing: 3px;
 
                                     HorizontalLayout {
                                         spacing: 6px;
@@ -794,7 +855,7 @@ export component AppWindow inherits Window {
                                             : item.is-online
                                                 ? Theme.online
                                                 : Theme.dim;
-                                        font-size: 11px;
+                                        font-size: 11.5px;
                                         overflow: elide;
                                     }
                                 }
@@ -802,13 +863,14 @@ export component AppWindow inherits Window {
                                 // Quick Notify Bell + Remove buttons
                                 VerticalLayout {
                                     alignment: center;
+                                    opacity: (row-hover.has-hover || item.selected || item.notify) ? 0.95 : 0.45;
                                     HorizontalLayout {
-                                        spacing: 4px;
+                                        spacing: 2px;
                                         Rectangle {
                                             width: 24px;
                                             height: 24px;
                                             border-radius: 6px;
-                                            background: bell-ta.has-hover ? #ffffff18 : transparent;
+                                            background: bell-ta.has-hover ? #ffffff1a : transparent;
                                             Path {
                                                 width: 14px;
                                                 height: 14px;
@@ -864,236 +926,435 @@ export component AppWindow inherits Window {
             }
         }
 
-        // RIGHT PANEL: Activity Log & Controls
-        VerticalLayout {
+        // RIGHT PANEL: Flush Header + Stat Cards + Timeline
+        Rectangle {
             horizontal-stretch: 1;
-            padding: 16px;
-            spacing: 12px;
+            background: Theme.bg;
 
-            // Top Toolbar
-            Rectangle {
-                height: 58px;
-                border-radius: 10px;
-                background: Theme.raised;
-                border-width: 1px;
-                border-color: Theme.border;
+            VerticalLayout {
+                spacing: 0px;
 
-                HorizontalLayout {
-                    padding-left: 14px;
-                    padding-right: 14px;
-                    spacing: 8px;
+                // Flush Top Bar
+                Rectangle {
+                    height: 66px;
+                    background: Theme.card;
 
-                    VerticalLayout {
-                        horizontal-stretch: 1;
-                        alignment: center;
-                        spacing: 2px;
-                        Text {
-                            text: root.selected-user-title;
-                            color: Theme.text;
-                            font-size: 15px;
-                            font-weight: 700;
-                            overflow: elide;
-                        }
-                        if root.selected-user-sub != "": Text {
-                            text: root.selected-user-sub;
-                            color: Theme.dim;
-                            font-size: 11px;
-                            overflow: elide;
-                        }
-                    }
-
-                    AppButton {
-                        label: @tr("Refresh");
-                        width: 82px;
-                        btn-height: 30px;
-                        clicked => { root.refresh-now(); }
-                    }
-                    AppButton {
-                        label: "CSV";
-                        width: 58px;
-                        btn-height: 30px;
-                        clicked => { root.export-csv(); }
-                    }
-                    AppButton {
-                        label: "JSON";
-                        width: 62px;
-                        btn-height: 30px;
-                        clicked => { root.export-json(); }
-                    }
-                    AppButton {
-                        label: @tr("Clear");
-                        width: 76px;
-                        btn-height: 30px;
-                        clicked => { root.clear-logs(); }
-                    }
-                }
-            }
-
-            // Filter Pills
-            HorizontalLayout {
-                spacing: 8px;
-                AppButton {
-                    label: @tr("All Events");
-                    primary: root.log-filter-kind == "all";
-                    width: 116px;
-                    btn-height: 30px;
-                    clicked => { root.set-log-kind("all"); }
-                }
-                AppButton {
-                    label: @tr("Online / Offline");
-                    primary: root.log-filter-kind == "presence";
-                    width: 140px;
-                    btn-height: 30px;
-                    clicked => { root.set-log-kind("presence"); }
-                }
-                AppButton {
-                    label: @tr("Typing & Actions");
-                    primary: root.log-filter-kind == "actions";
-                    width: 150px;
-                    btn-height: 30px;
-                    clicked => { root.set-log-kind("actions"); }
-                }
-                Rectangle { horizontal-stretch: 1; }
-                if root.toast-text != "": Rectangle {
-                    border-radius: 6px;
-                    background: #3fa9f520;
-                    border-width: 1px;
-                    border-color: Theme.accent;
-                    HorizontalLayout {
-                        padding-left: 10px;
-                        padding-right: 10px;
-                        Text {
-                            text: root.toast-text;
-                            color: Theme.text;
-                            font-size: 11px;
-                            vertical-alignment: center;
-                        }
-                    }
-                }
-            }
-
-            // Empty hint if nothing in log
-            if root.logs-model.length == 0: Rectangle {
-                vertical-stretch: 1;
-                border-radius: 12px;
-                background: Theme.raised;
-                border-width: 1px;
-                border-color: Theme.border;
-                VerticalLayout {
-                    alignment: center;
-                    padding: 32px;
-                    spacing: 10px;
-                    Text {
-                        text: root.tracked-model.length == 0
-                            ? @tr("No tracked people yet")
-                            : @tr("Waiting for presence or typing events...");
-                        color: Theme.text;
-                        font-size: 16px;
-                        font-weight: 600;
-                        horizontal-alignment: center;
-                    }
-                    Text {
-                        text: root.tracked-model.length == 0
-                            ? @tr("Click \"+ Add\" on the left to choose people from your Telegram chats or add them by @username / ID.")
-                            : @tr("Keep Oxitrack running in the background or tray. Every online/offline transition and typing action will be saved here.");
-                        color: Theme.dim;
-                        font-size: 13px;
-                        wrap: word-wrap;
-                        horizontal-alignment: center;
-                    }
-                }
-            }
-
-            // Persistent Activity Log Feed
-            if root.logs-model.length > 0: ListView {
-                vertical-stretch: 1;
-                for entry in root.logs-model: Rectangle {
-                    height: 54px;
                     Rectangle {
-                        x: 0px;
-                        y: 2px;
-                        width: parent.width;
-                        height: 48px;
-                        border-radius: 9px;
-                        background: Theme.raised;
-                        border-width: 1px;
-                        border-color: Theme.border;
+                        y: parent.height - 1px;
+                        height: 1px;
+                        width: 100%;
+                        background: Theme.border;
+                    }
 
-                        HorizontalLayout {
-                            padding-left: 12px;
-                            padding-right: 12px;
-                            spacing: 10px;
+                    HorizontalLayout {
+                        padding-left: 20px;
+                        padding-right: 20px;
+                        spacing: 12px;
 
-                            VerticalLayout {
-                                alignment: center;
-                                Rectangle {
-                                    width: 10px;
-                                    height: 10px;
-                                    border-radius: 5px;
-                                    background: entry.badge-color;
+                        if root.selected-user-id != "": VerticalLayout {
+                            alignment: center;
+                            UserAvatar {
+                                avatar: root.selected-avatar;
+                                has-avatar: root.selected-has-avatar;
+                                initials: root.selected-initials;
+                                tint: root.selected-tint;
+                                is-online: root.stat-status-online;
+                                size: 38px;
+                            }
+                        }
+
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            alignment: center;
+                            spacing: 2px;
+                            Text {
+                                text: root.selected-user-title;
+                                color: Theme.text;
+                                font-size: 15.5px;
+                                font-weight: 700;
+                                overflow: elide;
+                            }
+                            if root.selected-user-sub != "": Text {
+                                text: root.selected-user-sub;
+                                color: Theme.dim;
+                                font-size: 12px;
+                                overflow: elide;
+                            }
+                        }
+
+                        VerticalLayout {
+                            alignment: center;
+                            HorizontalLayout {
+                                spacing: 8px;
+                                AppButton {
+                                    label: @tr("Refresh");
+                                    width: 90px;
+                                    btn-height: 30px;
+                                    clicked => { root.refresh-now(); }
+                                }
+                                AppButton {
+                                    label: "CSV";
+                                    width: 54px;
+                                    btn-height: 30px;
+                                    clicked => { root.export-csv(); }
+                                }
+                                AppButton {
+                                    label: "JSON";
+                                    width: 58px;
+                                    btn-height: 30px;
+                                    clicked => { root.export-json(); }
+                                }
+                                AppButton {
+                                    label: @tr("Clear");
+                                    width: 84px;
+                                    btn-height: 30px;
+                                    clicked => { root.clear-logs(); }
                                 }
                             }
+                        }
+                    }
+                }
 
+                // Body
+                VerticalLayout {
+                    vertical-stretch: 1;
+                    padding: 18px;
+                    spacing: 14px;
+
+                    // 3 KPI Stat Cards
+                    HorizontalLayout {
+                        spacing: 12px;
+                        height: 62px;
+
+                        Rectangle {
+                            horizontal-stretch: 1;
+                            border-radius: 10px;
+                            background: Theme.card;
+                            border-width: 1px;
+                            border-color: Theme.border;
                             VerticalLayout {
-                                horizontal-stretch: 1;
+                                padding-left: 14px;
+                                padding-right: 14px;
                                 alignment: center;
-                                spacing: 2px;
+                                spacing: 3px;
+                                Text {
+                                    text: @tr("Current status");
+                                    color: Theme.dim;
+                                    font-size: 11px;
+                                }
+                                Text {
+                                    text: root.stat-status-value;
+                                    color: root.stat-status-online ? Theme.online : Theme.text;
+                                    font-size: 13.5px;
+                                    font-weight: 600;
+                                    overflow: elide;
+                                }
+                            }
+                        }
 
-                                HorizontalLayout {
-                                    spacing: 8px;
+                        Rectangle {
+                            horizontal-stretch: 1;
+                            border-radius: 10px;
+                            background: Theme.card;
+                            border-width: 1px;
+                            border-color: Theme.border;
+                            VerticalLayout {
+                                padding-left: 14px;
+                                padding-right: 14px;
+                                alignment: center;
+                                spacing: 3px;
+                                Text {
+                                    text: @tr("Today online");
+                                    color: Theme.dim;
+                                    font-size: 11px;
+                                }
+                                Text {
+                                    text: root.stat-today-value;
+                                    color: Theme.text;
+                                    font-size: 13.5px;
+                                    font-weight: 600;
+                                    overflow: elide;
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            horizontal-stretch: 1;
+                            border-radius: 10px;
+                            background: Theme.card;
+                            border-width: 1px;
+                            border-color: Theme.border;
+                            VerticalLayout {
+                                padding-left: 14px;
+                                padding-right: 14px;
+                                alignment: center;
+                                spacing: 3px;
+                                Text {
+                                    text: @tr("Logged events");
+                                    color: Theme.dim;
+                                    font-size: 11px;
+                                }
+                                Text {
+                                    text: root.stat-events-value;
+                                    color: Theme.accent;
+                                    font-size: 13.5px;
+                                    font-weight: 600;
+                                }
+                            }
+                        }
+                    }
+
+                    // Segmented Tab Control
+                    HorizontalLayout {
+                        alignment: start;
+                        Rectangle {
+                            height: 36px;
+                            border-radius: 9px;
+                            background: Theme.card;
+                            border-width: 1px;
+                            border-color: Theme.border;
+                            HorizontalLayout {
+                                padding: 3px;
+                                spacing: 4px;
+
+                                Rectangle {
+                                    width: 120px;
+                                    border-radius: 6px;
+                                    background: root.log-filter-kind == "all"
+                                        ? Theme.active
+                                        : (tab-all-ta.has-hover ? Theme.hover : transparent);
                                     Text {
-                                        text: entry.user-name;
+                                        text: @tr("All Events");
                                         color: Theme.text;
-                                        font-size: 13px;
+                                        font-size: 12px;
                                         font-weight: 600;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
                                     }
+                                    tab-all-ta := TouchArea {
+                                        mouse-cursor: pointer;
+                                        clicked => { root.set-log-kind("all"); }
+                                    }
+                                }
+
+                                Rectangle {
+                                    width: 126px;
+                                    border-radius: 6px;
+                                    background: root.log-filter-kind == "presence"
+                                        ? Theme.active
+                                        : (tab-pres-ta.has-hover ? Theme.hover : transparent);
                                     Text {
-                                        text: entry.event-label;
-                                        color: entry.badge-color;
-                                        font-size: 13px;
-                                        font-weight: 500;
+                                        text: @tr("Online / Offline");
+                                        color: Theme.text;
+                                        font-size: 12px;
+                                        font-weight: 600;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
                                     }
-                                    if entry.chat-title != "": Rectangle {
-                                        height: 20px;
-                                        border-radius: 5px;
-                                        background: Theme.input;
-                                        HorizontalLayout {
-                                            padding-left: 7px;
-                                            padding-right: 7px;
-                                            Text {
-                                                text: entry.chat-title;
-                                                color: Theme.dim;
-                                                font-size: 11px;
-                                                vertical-alignment: center;
-                                            }
-                                        }
+                                    tab-pres-ta := TouchArea {
+                                        mouse-cursor: pointer;
+                                        clicked => { root.set-log-kind("presence"); }
                                     }
-                                    if entry.duration-text != "": Rectangle {
-                                        height: 20px;
-                                        border-radius: 5px;
-                                        background: #4fae4e22;
-                                        HorizontalLayout {
-                                            padding-left: 7px;
-                                            padding-right: 7px;
-                                            Text {
-                                                text: entry.duration-text;
-                                                color: Theme.online;
-                                                font-size: 11px;
-                                                vertical-alignment: center;
-                                            }
-                                        }
+                                }
+
+                                Rectangle {
+                                    width: 146px;
+                                    border-radius: 6px;
+                                    background: root.log-filter-kind == "actions"
+                                        ? Theme.active
+                                        : (tab-act-ta.has-hover ? Theme.hover : transparent);
+                                    Text {
+                                        text: @tr("Typing & Actions");
+                                        color: Theme.text;
+                                        font-size: 12px;
+                                        font-weight: 600;
+                                        horizontal-alignment: center;
+                                        vertical-alignment: center;
+                                    }
+                                    tab-act-ta := TouchArea {
+                                        mouse-cursor: pointer;
+                                        clicked => { root.set-log-kind("actions"); }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Timeline Card Container
+                    Rectangle {
+                        vertical-stretch: 1;
+                        border-radius: 12px;
+                        background: Theme.card;
+                        border-width: 1px;
+                        border-color: Theme.border;
+                        clip: true;
+
+                        if root.logs-model.length == 0: VerticalLayout {
+                            alignment: center;
+                            padding: 36px;
+                            spacing: 12px;
+
+                            HorizontalLayout {
+                                alignment: center;
+                                Rectangle {
+                                    width: 52px;
+                                    height: 52px;
+                                    border-radius: 26px;
+                                    background: #3fa9f518;
+                                    Path {
+                                        width: 26px;
+                                        height: 26px;
+                                        x: 13px;
+                                        y: 13px;
+                                        viewbox-x: 0;
+                                        viewbox-y: 0;
+                                        viewbox-width: 24;
+                                        viewbox-height: 24;
+                                        stroke: Theme.accent;
+                                        stroke-width: 1.8px;
+                                        fill: transparent;
+                                        commands: "M22 12h-4l-3 9L9 3l-3 9H2";
                                     }
                                 }
                             }
 
                             Text {
-                                text: entry.time-text;
+                                text: root.tracked-model.length == 0
+                                    ? @tr("No tracked people yet")
+                                    : @tr("Waiting for presence or typing events...");
+                                color: Theme.text;
+                                font-size: 15px;
+                                font-weight: 600;
+                                horizontal-alignment: center;
+                            }
+                            Text {
+                                text: root.tracked-model.length == 0
+                                    ? @tr("Click \"+ Add\" on the left to choose people from your Telegram chats or add them by @username / ID.")
+                                    : @tr("Keep Oxitrack running in the background or tray. Every online/offline transition and typing action will be saved here.");
                                 color: Theme.dim;
-                                font-size: 12px;
-                                vertical-alignment: center;
+                                font-size: 12.5px;
+                                wrap: word-wrap;
+                                horizontal-alignment: center;
+                            }
+                        }
+
+                        if root.logs-model.length > 0: ListView {
+                            width: 100%;
+                            height: 100%;
+                            for entry in root.logs-model: Rectangle {
+                                height: 50px;
+                                background: entry-ta.has-hover ? Theme.hover : transparent;
+
+                                entry-ta := TouchArea {}
+
+                                Rectangle {
+                                    y: parent.height - 1px;
+                                    x: 16px;
+                                    width: parent.width - 32px;
+                                    height: 1px;
+                                    background: #1a2533;
+                                }
+
+                                HorizontalLayout {
+                                    padding-left: 16px;
+                                    padding-right: 16px;
+                                    spacing: 12px;
+
+                                    VerticalLayout {
+                                        alignment: center;
+                                        Rectangle {
+                                            width: 9px;
+                                            height: 9px;
+                                            border-radius: 4.5px;
+                                            background: entry.badge-color;
+                                        }
+                                    }
+
+                                    VerticalLayout {
+                                        horizontal-stretch: 1;
+                                        alignment: center;
+                                        HorizontalLayout {
+                                            spacing: 8px;
+                                            Text {
+                                                text: entry.user-name;
+                                                color: Theme.text;
+                                                font-size: 13px;
+                                                font-weight: 600;
+                                            }
+                                            Text {
+                                                text: entry.event-label;
+                                                color: entry.badge-color;
+                                                font-size: 13px;
+                                                font-weight: 500;
+                                            }
+                                            if entry.chat-title != "": Rectangle {
+                                                height: 20px;
+                                                border-radius: 5px;
+                                                background: Theme.input;
+                                                HorizontalLayout {
+                                                    padding-left: 7px;
+                                                    padding-right: 7px;
+                                                    Text {
+                                                        text: entry.chat-title;
+                                                        color: Theme.dim;
+                                                        font-size: 11px;
+                                                        vertical-alignment: center;
+                                                    }
+                                                }
+                                            }
+                                            if entry.duration-text != "": Rectangle {
+                                                height: 20px;
+                                                border-radius: 5px;
+                                                background: #4fae4e22;
+                                                HorizontalLayout {
+                                                    padding-left: 7px;
+                                                    padding-right: 7px;
+                                                    Text {
+                                                        text: entry.duration-text;
+                                                        color: Theme.online;
+                                                        font-size: 11px;
+                                                        vertical-alignment: center;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    Text {
+                                        text: entry.time-text;
+                                        color: Theme.dim;
+                                        font-size: 12px;
+                                        vertical-alignment: center;
+                                    }
+                                }
                             }
                         }
                     }
+                }
+            }
+
+            // Floating auto-dismiss toast
+            if root.toast-text != "": Rectangle {
+                x: parent.width - self.width - 20px;
+                y: parent.height - self.height - 20px;
+                height: 34px;
+                border-radius: 8px;
+                background: #1b2838;
+                border-width: 1px;
+                border-color: Theme.accent;
+                HorizontalLayout {
+                    padding-left: 14px;
+                    padding-right: 14px;
+                    Text {
+                        text: root.toast-text;
+                        color: Theme.text;
+                        font-size: 12px;
+                        vertical-alignment: center;
+                    }
+                }
+                toast-ta := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.toast-text = ""; }
                 }
             }
         }
@@ -1111,8 +1372,8 @@ export component AppWindow inherits Window {
             VerticalLayout {
                 alignment: center;
                 Rectangle {
-                    width: 520px;
-                    height: 540px;
+                    width: 490px;
+                    height: 460px;
                     border-radius: 14px;
                     background: Theme.raised;
                     border-width: 1px;
@@ -1135,13 +1396,13 @@ export component AppWindow inherits Window {
                             }
                             AppButton {
                                 label: @tr("Reload chats");
-                                width: 114px;
+                                width: 128px;
                                 btn-height: 30px;
                                 clicked => { root.reload-candidates(); }
                             }
                             AppButton {
                                 label: @tr("Close");
-                                width: 72px;
+                                width: 78px;
                                 btn-height: 30px;
                                 clicked => { root.show-add-modal = false; }
                             }

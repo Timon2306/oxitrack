@@ -13,6 +13,7 @@ mod proxy_ws;
 mod session;
 mod single;
 mod store;
+mod text;
 mod tg;
 mod tray;
 mod updates;
@@ -47,6 +48,7 @@ thread_local! {
     static QR_TIMER: slint::Timer = slint::Timer::default();
     static RESEND_TIMER: slint::Timer = slint::Timer::default();
     static TICK_TIMER: slint::Timer = slint::Timer::default();
+    static TOAST_TIMER: slint::Timer = slint::Timer::default();
     static RESEND_AT: std::cell::Cell<Option<Instant>> = const { std::cell::Cell::new(None) };
     static RESEND_NEXT: RefCell<Option<String>> = const { RefCell::new(None) };
 }
@@ -185,6 +187,18 @@ fn main() {
     slint::run_event_loop_until_quit().expect("event loop");
 }
 
+fn show_toast(msg: String) {
+    let Some(w) = ui() else { return };
+    w.set_toast_text(msg.into());
+    TOAST_TIMER.with(|t| {
+        t.start(slint::TimerMode::SingleShot, Duration::from_millis(3500), || {
+            if let Some(w) = ui() {
+                w.set_toast_text("".into());
+            }
+        });
+    });
+}
+
 fn sync_proxy_label(window: &AppWindow) {
     let p = tg().proxy();
     let kind = if !p.enabled {
@@ -267,7 +281,7 @@ fn apply_ui_state(res: Result<UiState, UiError>, report_err: bool) {
                 }
                 UiState::Ready { me } => {
                     w.set_stage("ready".into());
-                    w.set_me_name(me.name.into());
+                    w.set_me_name(text::normalize_display_name(&me.name).into());
                     w.set_me_username(me.username.unwrap_or_default().into());
                     reload_from_db();
                     // Sync initial dialogs/contacts names & fresh tracked user statuses right away
@@ -508,10 +522,11 @@ fn refresh_tracked_model() {
                 } else {
                     String::new()
                 };
+                let clean_name = text::normalize_display_name(&u.name);
                 TrackedItem {
                     user_id: u.user_id.to_string().into(),
-                    name: u.name.clone().into(),
-                    initials: initials(&u.name).into(),
+                    name: clean_name.clone().into(),
+                    initials: text::initials(&u.name).into(),
                     username: u.username.clone().into(),
                     avatar: avatar.clone().unwrap_or_default(),
                     has_avatar: avatar.is_some(),
@@ -531,14 +546,37 @@ fn refresh_tracked_model() {
         if app.selected_user_id == 0 {
             w.set_selected_user_title(tr("All Tracked Activity").into());
             w.set_selected_user_sub(tr_fmt!("Showing {} people", total_cnt).into());
+            w.set_selected_has_avatar(false);
+            w.set_selected_initials("".into());
+            w.set_selected_tint(Color::from_rgb_u8(43, 82, 120));
+            w.set_stat_status_value(tr_fmt!("{} online now", online_cnt).into());
+            w.set_stat_status_online(online_cnt > 0);
+            let total_today: i64 = app.tracked.iter().map(|u| u.online_today_sec).sum();
+            let total_sessions: i64 = app.tracked.iter().map(|u| u.sessions_today).sum();
+            w.set_stat_today_value(format!("{} · {}x", short_dur(total_today), total_sessions).into());
         } else if let Some(u) = app.tracked.iter().find(|u| u.user_id == app.selected_user_id) {
-            w.set_selected_user_title(u.name.clone().into());
+            let clean_name = text::normalize_display_name(&u.name);
+            w.set_selected_user_title(clean_name.clone().into());
             let handle = if u.username.is_empty() {
                 format!("ID {}", u.user_id)
             } else {
                 format!("@{} · ID {}", u.username, u.user_id)
             };
             w.set_selected_user_sub(handle.into());
+            let avatar = app.avatars.get(&u.user_id).cloned();
+            w.set_selected_has_avatar(avatar.is_some());
+            w.set_selected_avatar(avatar.unwrap_or_default());
+            w.set_selected_initials(text::initials(&u.name).into());
+            w.set_selected_tint(avatar_color(u.user_id));
+            let is_online = u.status_kind == "online";
+            let active_dur = if is_online && u.online_since > 0 {
+                (now - u.online_since).max(0)
+            } else {
+                0
+            };
+            w.set_stat_status_value(format_status(&u.status_kind, u.last_seen, active_dur).into());
+            w.set_stat_status_online(is_online);
+            w.set_stat_today_value(format!("{} · {}x", short_dur(u.online_today_sec), u.sessions_today).into());
         }
     });
 }
@@ -546,7 +584,9 @@ fn refresh_tracked_model() {
 fn refresh_logs_model() {
     let Some(w) = ui() else { return };
     with_app(|app| {
-        let items: Vec<LogItem> = filtered_logs_slice(app)
+        let filtered = filtered_logs_slice(app);
+        w.set_stat_events_value(filtered.len().to_string().into());
+        let items: Vec<LogItem> = filtered
             .into_iter()
             .map(|e| {
                 let (label, color) = event_presentation(&e.event_type);
@@ -558,7 +598,7 @@ fn refresh_logs_model() {
                 LogItem {
                     id: e.id.to_string().into(),
                     user_id: e.user_id.to_string().into(),
-                    user_name: e.user_name.clone().into(),
+                    user_name: text::normalize_display_name(&e.user_name).into(),
                     event_type: e.event_type.clone().into(),
                     event_label: label.into(),
                     chat_title: e.chat_title.clone().into(),
@@ -600,8 +640,8 @@ fn refresh_candidates_model() {
             })
             .map(|c| CandidateItem {
                 user_id: c.user_id.to_string().into(),
-                name: c.name.clone().into(),
-                initials: initials(&c.name).into(),
+                name: text::normalize_display_name(&c.name).into(),
+                initials: text::initials(&c.name).into(),
                 username: c.username.clone().into(),
                 status_text: format_status(&c.status_kind, c.status_at, 0).into(),
                 source: c.source_label.clone().into(),
@@ -679,7 +719,7 @@ fn wire_callbacks(window: &AppWindow) {
                 Ok(()) => {
                     sync_proxy_label(&w);
                     w.set_show_proxy_modal(false);
-                    w.set_toast_text(tr("Proxy settings saved").into());
+                    show_toast(tr("Proxy settings saved"));
                     if w.get_stage() != "ready" {
                         login_step(async { tg().state().await });
                     }
@@ -740,9 +780,7 @@ fn wire_callbacks(window: &AppWindow) {
         );
     });
     window.on_refresh_now(|| {
-        if let Some(w) = ui() {
-            w.set_toast_text(tr("Syncing statuses...").into());
-        }
+        show_toast(tr("Syncing statuses..."));
         spawn_task(
             async {
                 let handles = tg().handles().await?;
@@ -751,11 +789,9 @@ fn wire_callbacks(window: &AppWindow) {
             },
             |res| {
                 reload_from_db();
-                if let Some(w) = ui() {
-                    match res {
-                        Ok(()) => w.set_toast_text(tr("Statuses updated").into()),
-                        Err(e) => w.set_toast_text(e.message.into()),
-                    }
+                match res {
+                    Ok(()) => show_toast(tr("Statuses updated")),
+                    Err(e) => show_toast(e.message),
                 }
             },
         );
@@ -773,9 +809,7 @@ fn wire_callbacks(window: &AppWindow) {
             },
             |_| {
                 reload_from_db();
-                if let Some(w) = ui() {
-                    w.set_toast_text(tr("Log cleared").into());
-                }
+                show_toast(tr("Log cleared"));
             },
         );
     });
@@ -964,17 +998,15 @@ fn export_logs(csv: bool) {
     } else {
         export::export_json(&entries)
     };
-    if let Some(w) = ui() {
-        match res {
-            Ok(path) => {
-                let name = path
-                    .file_name()
-                    .and_then(|s| s.to_str())
-                    .unwrap_or("exported");
-                w.set_toast_text(tr_fmt!("Saved to Downloads: {}", name).into());
-            }
-            Err(err) => w.set_toast_text(err.to_string().into()),
+    match res {
+        Ok(path) => {
+            let name = path
+                .file_name()
+                .and_then(|s| s.to_str())
+                .unwrap_or("exported");
+            show_toast(tr_fmt!("Saved to Downloads: {}", name));
         }
+        Err(err) => show_toast(err.to_string()),
     }
 }
 
@@ -1075,16 +1107,6 @@ fn format_log_time(ts: i64) -> String {
     } else {
         dt.format("%d.%m %H:%M").to_string()
     }
-}
-
-fn initials(name: &str) -> String {
-    let mut out = String::new();
-    for word in name.split_whitespace().take(2) {
-        if let Some(c) = word.chars().next() {
-            out.push(c.to_uppercase().next().unwrap_or(c));
-        }
-    }
-    if out.is_empty() { "?".into() } else { out }
 }
 
 fn avatar_color(id: i64) -> Color {

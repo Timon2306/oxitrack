@@ -79,6 +79,9 @@ msgstr "Подключение..."
 msgid "Continue"
 msgstr "Продолжить"
 
+msgid "Current status"
+msgstr "Текущий статус"
+
 msgid "Desktop notifications"
 msgstr "Уведомления на рабочем столе"
 
@@ -141,6 +144,9 @@ msgstr "Загрузка чатов и контактов..."
 
 msgid "Log cleared"
 msgstr "Журнал очищен"
+
+msgid "Logged events"
+msgstr "Записей в журнале"
 
 msgid "Minimize to tray on close"
 msgstr "Сворачивать в трей при закрытии"
@@ -274,6 +280,9 @@ msgstr "Проверить"
 msgid "Testing connection..."
 msgstr "Проверка соединения..."
 
+msgid "Today online"
+msgstr "Онлайн сегодня"
+
 msgid "Track"
 msgstr "Отслеживать"
 
@@ -345,6 +354,9 @@ msgstr "отправляет видео"
 
 msgid "typing"
 msgstr "печатает"
+
+msgid "{} online now"
+msgstr "Сейчас в сети: {}"
 
 msgid "{} tracked · {} online"
 msgstr "Отсл.: {} · В сети: {}"
