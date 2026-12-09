@@ -112,6 +112,12 @@ fn app_dirs() -> (PathBuf, PathBuf, PathBuf) {
         let root = PathBuf::from(home);
         return (root.join("config"), root.join("data"), root.join("cache"));
     }
+    if let Ok(exe) = std::env::current_exe()
+        && let Some(dir) = exe.parent()
+        && dir.join("portable").is_file()
+    {
+        return (dir.join("config"), dir.join("data"), dir.join("cache"));
+    }
     let cfg = dirs::config_dir()
         .unwrap_or_else(|| PathBuf::from("."))
         .join("oxitrack");
