@@ -140,7 +140,9 @@ fn main() {
 
     let settings = AppSettings::load(&config_dir);
     autostart::sync(settings.autostart);
+    notify::init(&cache_dir);
     notify::set_muted(!settings.notifications);
+    notify::set_sound(settings.notify_sound);
 
     let window = AppWindow::new().expect("create window");
     i18n::set_language(&settings.language);
@@ -148,6 +150,7 @@ fn main() {
     window.set_opt_autostart(settings.autostart);
     window.set_opt_minimize_tray(settings.minimize_to_tray);
     window.set_opt_notifications(settings.notifications);
+    window.set_opt_notify_sound(settings.notify_sound);
 
     let telegram = Telegram::new(config_dir.clone(), data_dir, cache_dir);
     let _ = TG.set(telegram);
@@ -935,6 +938,13 @@ fn wire_callbacks(window: &AppWindow) {
         notify::set_muted(!on);
         with_app(|app| {
             app.settings.notifications = on;
+            app.settings.save(&app.config_dir);
+        });
+    });
+    window.on_set_notify_sound(|on| {
+        notify::set_sound(on);
+        with_app(|app| {
+            app.settings.notify_sound = on;
             app.settings.save(&app.config_dir);
         });
     });

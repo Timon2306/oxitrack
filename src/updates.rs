@@ -225,7 +225,7 @@ pub async fn refresh_all_tracked(client: &Client, session: &SqliteSession, db: &
             if let Ok(Some(transition)) = store::apply_presence(&conn, u.id, kind, at, now) {
                 any_changed = true;
                 if transition.became_online && transition.notify_online {
-                    notify::notify_online(&transition.user_name, &tr("Came online"));
+                    notify::notify_online(transition.user_id, &transition.user_name, &tr("Came online"));
                 }
             }
         }
@@ -300,7 +300,7 @@ fn raw_event(db: &Db, update: tl::enums::Update, now: i64) -> Option<TrackerEven
             let conn = db.lock().ok()?;
             let transition = store::apply_presence(&conn, user_id, kind, at, now).ok()??;
             if transition.became_online && transition.notify_online {
-                notify::notify_online(&transition.user_name, &tr("Came online"));
+                notify::notify_online(transition.user_id, &transition.user_name, &tr("Came online"));
             }
             Some(TrackerEvent::PresenceChanged { user_id })
         }

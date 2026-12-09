@@ -67,6 +67,8 @@ pub struct AppSettings {
     pub autostart: bool,
     #[serde(default = "default_true")]
     pub notifications: bool,
+    #[serde(default = "default_true")]
+    pub notify_sound: bool,
     #[serde(default)]
     pub minimize_to_tray: bool,
     #[serde(default = "default_poll_secs")]
@@ -87,6 +89,7 @@ impl Default for AppSettings {
             language: String::new(),
             autostart: false,
             notifications: true,
+            notify_sound: true,
             minimize_to_tray: true,
             poll_interval_secs: default_poll_secs(),
         }

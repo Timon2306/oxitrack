@@ -160,6 +160,9 @@ msgstr "Відповідних користувачів не знайдено"
 msgid "No tracked people yet"
 msgstr "Відстежуваних поки немає"
 
+msgid "Notification sound"
+msgstr "Звук сповіщень"
+
 msgid "Notify when tracked people come online"
 msgstr "Сповіщати про вхід відстежуваних у мережу"
 
@@ -183,6 +186,9 @@ msgstr "Відкрити Oxitrack"
 
 msgid "Password (optional)"
 msgstr "Пароль (необов'язково)"
+
+msgid "Play a sound when a notification appears"
+msgstr "Відтворювати звук при появі сповіщення"
 
 msgid "Port"
 msgstr "Порт"

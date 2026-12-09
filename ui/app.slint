@@ -341,6 +341,7 @@ export component AppWindow inherits Window {
     in-out property <bool> opt-autostart: false;
     in-out property <bool> opt-minimize-tray: true;
     in-out property <bool> opt-notifications: true;
+    in-out property <bool> opt-notify-sound: true;
 
     // Auth Callbacks
     callback save-keys(string, string);
@@ -380,6 +381,7 @@ export component AppWindow inherits Window {
     callback set-autostart(bool);
     callback set-minimize-tray(bool);
     callback set-notifications(bool);
+    callback set-notify-sound(bool);
     callback open-url(string);
     callback latin-shortcut(string) -> bool;
 
@@ -1606,6 +1608,13 @@ export component AppWindow inherits Window {
                             subtitle: @tr("Notify when tracked people come online");
                             checked <=> root.opt-notifications;
                             toggled(on) => { root.set-notifications(on); }
+                        }
+
+                        SwitchRow {
+                            title: @tr("Notification sound");
+                            subtitle: @tr("Play a sound when a notification appears");
+                            checked <=> root.opt-notify-sound;
+                            toggled(on) => { root.set-notify-sound(on); }
                         }
 
                         AppButton {
