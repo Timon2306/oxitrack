@@ -1,4 +1,4 @@
-LangString addOrReinstall ${LANG_RUSSIAN} "Добавить или переустановить компоненты"
+﻿LangString addOrReinstall ${LANG_RUSSIAN} "Добавить или переустановить компоненты"
 LangString alreadyInstalled ${LANG_RUSSIAN} "Уже установлено"
 LangString alreadyInstalledLong ${LANG_RUSSIAN} "${PRODUCTNAME} ${VERSION} уже установлен. Выберите нужное действие и нажмите «Далее»."
 LangString appRunning ${LANG_RUSSIAN} "${PRODUCTNAME} сейчас запущен! Пожалуйста, закройте его и попробуйте снова."

@@ -86,7 +86,7 @@ installer-icon = "icons/icon.ico"
 languages = ["English", "Russian"]
 display-language-selector = true
 
-[package.metadata.packager.nsis.custom-language-files]
+[package.metadata.packager.nsis.custom-language-file]
 Russian = "packaging/nsis/Russian.nsh"
 
 [package.metadata.packager.deb]
