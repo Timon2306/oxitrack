@@ -201,15 +201,18 @@ pub fn init(ui: &AppWindow) -> slint::Timer {
         slint::CloseRequestResponse::HideWindow
     });
 
-    ui.window().on_winit_window_event(|_, event| match event {
-        winit::event::WindowEvent::Focused(on) => {
-            notify::set_focused(*on);
-            if *on {
-                repaint_soon();
+    ui.window().on_winit_window_event(|_, event| {
+        match event {
+            winit::event::WindowEvent::Focused(on) => {
+                notify::set_focused(*on);
+                if *on {
+                    repaint_soon();
+                }
             }
+            winit::event::WindowEvent::Occluded(false) => repaint_soon(),
+            _ => {}
         }
-        winit::event::WindowEvent::Occluded(false) => repaint_soon(),
-        _ => {}
+        slint::winit_030::EventResult::Propagate
     });
 
     let weak = ui.as_weak();

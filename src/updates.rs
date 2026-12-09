@@ -95,7 +95,6 @@ fn typing_action(action: &tl::enums::SendMessageAction) -> &'static str {
         A::SendMessageChooseStickerAction => "sticker",
         A::SendMessageGamePlayAction => "game",
         A::SendMessageGeoLocationAction => "location",
-        A::SendMessageUploadContactAction => "contact",
         _ => "typing",
     }
 }
@@ -223,10 +222,10 @@ pub async fn refresh_all_tracked(client: &Client, session: &SqliteSession, db: &
                 _ => String::new(),
             };
             let _ = store::update_profile_meta(&conn, u.id, &name, username, &photo_id);
-            if let Ok(Some(tr)) = store::apply_presence(&conn, u.id, kind, at, now) {
+            if let Ok(Some(transition)) = store::apply_presence(&conn, u.id, kind, at, now) {
                 any_changed = true;
-                if tr.became_online && tr.notify_online {
-                    notify::notify_online(&tr.user_name, &tr("Came online"));
+                if transition.became_online && transition.notify_online {
+                    notify::notify_online(&transition.user_name, &tr("Came online"));
                 }
             }
         }
